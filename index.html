@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>LM Custom Software — Precision-Crafted Digital Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --ink: #080B12;
+            --deep: #0E1420;
+            --panel: #131928;
+            --border: #1E2D45;
+            --muted: #2A3D58;
+            --text-dim: #5A7A9E;
+            --text-mid: #8FADC8;
+            --text: #C8DCF0;
+            --bright: #EBF4FF;
+            --cyan: #00C8F0;
+            --cyan-dim: #007EA0;
+            --amber: #F5A623;
+            --amber-dim: #9A6510;
+            --green: #00E08A;
+            --red: #FF4D6A;
+            --r: 6px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--ink);
+            color: var(--text);
+            font-family: 'DM Mono', monospace;
+            font-size: 15px;
+            line-height: 1.7;
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ── Custom Cursor ───────────────────────────── */
+        #cursor-dot {
+            position: fixed; top: 0; left: 0; width: 8px; height: 8px;
+            background: var(--cyan); border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            transform: translate(-50%,-50%);
+            transition: transform 0.08s ease, background 0.2s;
+        }
+        #cursor-ring {
+            position: fixed; top: 0; left: 0; width: 36px; height: 36px;
+            border: 1px solid rgba(0,200,240,0.4); border-radius: 50%;
+            pointer-events: none; z-index: 9998;
+            transform: translate(-50%,-50%);
+            transition: transform 0.18s ease, width 0.2s ease, height 0.2s ease, border-color 0.2s;
+        }
+        body.cursor-hover #cursor-ring {
+            width: 56px; height: 56px; border-color: var(--cyan);
+        }
+        body.cursor-hover #cursor-dot { transform: translate(-50%,-50%) scale(1.8); }
+
+        /* ── Scrollbar ───────────────────────────────── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: var(--ink); }
+        ::-webkit-scrollbar-thumb { background: var(--cyan-dim); border-radius: 2px; }
+
+        /* ── Nav ─────────────────────────────────────── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 0 5vw;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 72px;
+            background: rgba(8,11,18,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 12px;
+            text-decoration: none;
+        }
+        .nav-logo .logo-mark {
+            width: 38px; height: 38px;
+            background: var(--cyan);
+            clip-path: polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .nav-logo .logo-mark span {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px;
+            color: var(--ink); line-height: 1;
+        }
+        .nav-logo .logo-text {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px;
+            color: var(--bright); letter-spacing: 0.02em;
+        }
+        .nav-logo .logo-text em { color: var(--cyan); font-style: normal; }
+        .nav-links { display: flex; align-items: center; gap: 2px; }
+        .nav-links a {
+            padding: 8px 16px;
+            color: var(--text-mid); text-decoration: none;
+            font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase;
+            position: relative; transition: color 0.2s;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: 4px; left: 16px; right: 16px;
+            height: 1px; background: var(--cyan); transform: scaleX(0);
+            transition: transform 0.25s ease; transform-origin: left;
+        }
+        .nav-links a:hover { color: var(--bright); }
+        .nav-links a:hover::after { transform: scaleX(1); }
+        .btn-nav {
+            margin-left: 16px; padding: 9px 22px;
+            background: transparent; border: 1px solid var(--cyan);
+            color: var(--cyan); font-family: 'DM Mono', monospace;
+            font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+            cursor: none; transition: background 0.2s, color 0.2s;
+            text-decoration: none;
+        }
+        .btn-nav:hover { background: var(--cyan); color: var(--ink); }
+
+        /* ── Page System ─────────────────────────────── */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ── Section Base ────────────────────────────── */
+        section { padding: 100px 5vw; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* ── Hero ────────────────────────────────────── */
+        #hero {
+            min-height: 100vh; padding: 0 5vw;
+            display: grid; place-items: center;
+            position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                    radial-gradient(ellipse 70% 60% at 65% 40%, rgba(0,200,240,0.07) 0%, transparent 60%),
+                    radial-gradient(ellipse 50% 40% at 30% 80%, rgba(245,166,35,0.04) 0%, transparent 50%);
+        }
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image:
+                    linear-gradient(var(--border) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.35;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+        }
+        .hero-content {
+            position: relative; z-index: 1;
+            max-width: 900px; text-align: center;
+            padding-top: 72px;
+        }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 6px 16px; border: 1px solid var(--border);
+            background: rgba(14,20,32,0.8);
+            font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--cyan); margin-bottom: 32px;
+            animation: fadeUp 0.6s 0.2s both;
+        }
+        .hero-eyebrow::before {
+            content: ''; display: block; width: 6px; height: 6px;
+            background: var(--cyan); border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+        .hero-title {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(48px, 8vw, 96px);
+            line-height: 0.95; letter-spacing: -0.03em;
+            color: var(--bright); margin-bottom: 28px;
+            animation: fadeUp 0.7s 0.35s both;
+        }
+        .hero-title .accent { color: var(--cyan); }
+        .hero-title .amber { color: var(--amber); }
+        .hero-subtitle {
+            font-family: 'Fraunces', serif; font-weight: 300; font-style: italic;
+            font-size: clamp(16px, 2.5vw, 22px);
+            color: var(--text-mid); max-width: 580px; margin: 0 auto 44px;
+            animation: fadeUp 0.7s 0.5s both;
+        }
+        .hero-cta {
+            display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+            animation: fadeUp 0.7s 0.65s both;
+        }
+        .btn-primary {
+            padding: 16px 36px;
+            background: var(--cyan); color: var(--ink);
+            font-family: 'DM Mono', monospace; font-size: 13px;
+            font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+            border: none; cursor: none; text-decoration: none;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+            transition: background 0.2s, transform 0.15s;
+            display: inline-block;
+        }
+        .btn-primary:hover { background: var(--bright); transform: translateY(-2px); }
+        .btn-outline {
+            padding: 15px 36px;
+            background: transparent; color: var(--text);
+            font-family: 'DM Mono', monospace; font-size: 13px;
+            letter-spacing: 0.1em; text-transform: uppercase;
+            border: 1px solid var(--border); cursor: none; text-decoration: none;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+            transition: border-color 0.2s, color 0.2s, transform 0.15s;
+            display: inline-block;
+        }
+        .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+        .hero-stats {
+            margin-top: 80px; display: flex; justify-content: center; gap: 60px; flex-wrap: wrap;
+            animation: fadeUp 0.7s 0.8s both;
+        }
+        .hero-stat { text-align: center; }
+        .hero-stat .num {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: 42px; color: var(--bright); line-height: 1;
+        }
+        .hero-stat .num span { color: var(--cyan); }
+        .hero-stat .label {
+            font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--text-dim); margin-top: 4px;
+        }
+        .hero-scroll {
+            position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim);
+            animation: fadeIn 1s 1.2s both;
+        }
+        .scroll-line {
+            width: 1px; height: 48px; background: linear-gradient(var(--cyan), transparent);
+            animation: scrollDrop 2s 1.5s infinite;
+        }
+        @keyframes scrollDrop {
+            0% { transform: scaleY(0); transform-origin: top; }
+            50% { transform: scaleY(1); transform-origin: top; }
+            51% { transform: scaleY(1); transform-origin: bottom; }
+            100% { transform: scaleY(0); transform-origin: bottom; }
+        }
+
+        /* ── Services ────────────────────────────────── */
+        #services { background: var(--deep); }
+        .section-header { margin-bottom: 64px; }
+        .section-tag {
+            display: inline-block;
+            font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--cyan); margin-bottom: 16px;
+            padding-left: 28px; position: relative;
+        }
+        .section-tag::before {
+            content: ''; position: absolute; left: 0; top: 50%;
+            width: 18px; height: 1px; background: var(--cyan);
+        }
+        .section-title {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(32px, 5vw, 54px);
+            color: var(--bright); line-height: 1.05; letter-spacing: -0.02em;
+        }
+        .section-title em { color: var(--cyan); font-style: normal; }
+        .section-sub {
+            font-family: 'Fraunces', serif; font-weight: 300; font-style: italic;
+            font-size: 18px; color: var(--text-mid); margin-top: 14px; max-width: 500px;
+        }
+        .services-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2px; background: var(--border);
+        }
+        .service-card {
+            background: var(--panel); padding: 40px 36px;
+            position: relative; overflow: hidden;
+            transition: background 0.25s;
+        }
+        .service-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 2px; background: var(--cyan);
+            transform: scaleX(0); transform-origin: left;
+            transition: transform 0.35s ease;
+        }
+        .service-card:hover { background: #172035; }
+        .service-card:hover::before { transform: scaleX(1); }
+        .service-icon {
+            width: 52px; height: 52px; margin-bottom: 24px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            border: 1px solid var(--border); background: var(--deep);
+            position: relative;
+        }
+        .service-icon::after {
+            content: ''; position: absolute; bottom: -4px; right: -4px;
+            width: 8px; height: 8px; background: var(--cyan);
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        }
+        .service-name {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 19px;
+            color: var(--bright); margin-bottom: 12px;
+        }
+        .service-desc { font-size: 14px; color: var(--text-mid); line-height: 1.75; }
+        .service-tags {
+            display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px;
+        }
+        .tag {
+            padding: 3px 10px; font-size: 10px; letter-spacing: 0.1em;
+            text-transform: uppercase; border: 1px solid var(--muted); color: var(--text-dim);
+        }
+
+        /* ── Projects ────────────────────────────────── */
+        #projects { background: var(--ink); }
+        .projects-grid {
+            display: grid; grid-template-columns: repeat(12, 1fr);
+            grid-template-rows: auto;
+            gap: 2px; background: var(--border);
+        }
+        .project-card {
+            background: var(--panel);
+            padding: 40px 36px;
+            position: relative; overflow: hidden;
+            transition: background 0.25s;
+        }
+        .project-card:hover { background: #172035; }
+        .project-card.wide { grid-column: span 7; }
+        .project-card.tall { grid-column: span 5; }
+        .project-card.full { grid-column: span 12; display: flex; gap: 48px; align-items: start; }
+        .project-card.half { grid-column: span 6; }
+        .project-number {
+            font-size: 11px; letter-spacing: 0.2em; color: var(--text-dim); margin-bottom: 24px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .project-number::after { content: ''; flex: 1; height: 1px; background: var(--border); max-width: 60px; }
+        .project-type {
+            display: inline-block; padding: 3px 10px;
+            background: rgba(0,200,240,0.08); border: 1px solid rgba(0,200,240,0.2);
+            font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan);
+            margin-bottom: 16px;
+        }
+        .project-title {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px;
+            color: var(--bright); line-height: 1.2; margin-bottom: 14px;
+        }
+        .project-desc { font-size: 13px; color: var(--text-mid); line-height: 1.8; }
+        .project-meta {
+            margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        }
+        .project-stack { display: flex; gap: 8px; flex-wrap: wrap; }
+        .stack-badge {
+            padding: 4px 12px; font-size: 10px; letter-spacing: 0.1em;
+            background: var(--deep); border: 1px solid var(--border); color: var(--text-dim);
+        }
+        .project-outcome {
+            font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; color: var(--green);
+        }
+        .project-side { min-width: 220px; }
+        .project-side .big-stat {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 64px;
+            color: var(--cyan); line-height: 1; margin-bottom: 4px;
+        }
+        .project-side .stat-label { font-size: 12px; color: var(--text-dim); letter-spacing: 0.1em; }
+
+        /* ── Experience / Timeline ───────────────────── */
+        #experience { background: var(--deep); }
+        .exp-grid { display: grid; grid-template-columns: 1fr 3px 1fr; gap: 0 32px; }
+        .exp-line {
+            grid-column: 2; background: var(--border);
+            position: relative;
+        }
+        .exp-line::before {
+            content: ''; position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 12px; height: 12px;
+            background: var(--cyan); border-radius: 50%;
+        }
+        .exp-left { grid-column: 1; }
+        .exp-right { grid-column: 3; }
+        .exp-item {
+            padding: 32px 0 48px;
+            animation: fadeUp 0.6s both;
+        }
+        .exp-year {
+            font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--amber); margin-bottom: 8px;
+        }
+        .exp-title {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px;
+            color: var(--bright); margin-bottom: 6px;
+        }
+        .exp-company { font-size: 13px; color: var(--cyan); margin-bottom: 10px; }
+        .exp-desc { font-size: 13px; color: var(--text-mid); line-height: 1.8; }
+        .tech-stack-section { margin-top: 80px; }
+        .tech-grid {
+            display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px;
+        }
+        .tech-chip {
+            padding: 10px 20px;
+            border: 1px solid var(--border); background: var(--panel);
+            font-size: 12px; letter-spacing: 0.08em; color: var(--text-mid);
+            transition: border-color 0.2s, color 0.2s;
+            position: relative;
+        }
+        .tech-chip:hover { border-color: var(--cyan); color: var(--cyan); }
+        .tech-chip.highlight { border-color: var(--cyan-dim); color: var(--cyan); }
+
+        /* ── About ───────────────────────────────────── */
+        #about { background: var(--ink); }
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+        .about-visual {
+            position: relative; aspect-ratio: 1; max-width: 480px;
+        }
+        .about-frame {
+            position: absolute; inset: 0;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .about-frame-inner {
+            width: 80%; aspect-ratio: 1;
+            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        .about-initials {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 96px;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--muted);
+            letter-spacing: -0.04em; line-height: 1;
+            user-select: none;
+        }
+        .about-accent {
+            position: absolute; bottom: -2px; right: -2px;
+            width: 48px; height: 48px; background: var(--cyan);
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+        }
+        .about-corner {
+            position: absolute; top: -16px; left: -16px;
+            width: 40px; height: 40px;
+            border-left: 2px solid var(--cyan); border-top: 2px solid var(--cyan);
+        }
+        .about-corner-br {
+            position: absolute; bottom: -16px; right: -16px;
+            width: 40px; height: 40px;
+            border-right: 2px solid var(--amber); border-bottom: 2px solid var(--amber);
+        }
+        .about-badge {
+            position: absolute; top: 20px; right: -20px;
+            background: var(--amber); color: var(--ink);
+            padding: 8px 16px;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%);
+        }
+        .about-content h2 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(28px, 4vw, 46px);
+            color: var(--bright); line-height: 1.08; letter-spacing: -0.02em;
+            margin-bottom: 24px;
+        }
+        .about-content h2 em { color: var(--cyan); font-style: normal; }
+        .about-content p {
+            font-size: 14px; color: var(--text-mid); line-height: 1.85;
+            margin-bottom: 16px;
+        }
+        .about-values { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+        .value-row {
+            display: flex; align-items: center; gap: 14px;
+            padding: 14px 18px; border: 1px solid var(--border);
+            background: var(--panel); transition: border-color 0.2s;
+        }
+        .value-row:hover { border-color: var(--cyan); }
+        .value-icon { font-size: 18px; }
+        .value-text { font-size: 13px; color: var(--text); }
+        .value-text strong { color: var(--bright); font-weight: 500; }
+
+        /* ── Register / Request Form ─────────────────── */
+        #register-page { padding-top: 72px; }
+        .register-hero {
+            padding: 80px 5vw 60px;
+            background: var(--deep);
+            border-bottom: 1px solid var(--border);
+            position: relative; overflow: hidden;
+        }
+        .register-hero-bg {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 80% 50%, rgba(0,200,240,0.06) 0%, transparent 60%);
+        }
+        .register-hero .container { position: relative; z-index: 1; }
+        .register-hero h1 {
+            font-family: 'Syne', sans-serif; font-weight: 800;
+            font-size: clamp(36px, 6vw, 72px);
+            color: var(--bright); letter-spacing: -0.03em; line-height: 1;
+            margin-bottom: 16px;
+        }
+        .register-hero h1 em { color: var(--cyan); font-style: normal; }
+        .register-hero p {
+            font-family: 'Fraunces', serif; font-style: italic;
+            font-size: 18px; color: var(--text-mid); max-width: 500px;
+        }
+        .register-body {
+            padding: 80px 5vw;
+            background: var(--ink);
+        }
+        .register-grid {
+            display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: start;
+        }
+        .form-card {
+            background: var(--panel); border: 1px solid var(--border);
+            padding: 48px;
+        }
+        .form-card h3 {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px;
+            color: var(--bright); margin-bottom: 32px; padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 22px; }
+        .form-group label {
+            display: block; font-size: 11px; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; background: var(--deep); border: 1px solid var(--border);
+            color: var(--text); padding: 13px 16px;
+            font-family: 'DM Mono', monospace; font-size: 14px;
+            outline: none; transition: border-color 0.2s;
+            appearance: none; -webkit-appearance: none;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--cyan);
+        }
+        .form-group textarea { resize: vertical; min-height: 120px; }
+        .form-group select option { background: var(--deep); }
+        .checkbox-group { margin-bottom: 24px; }
+        .checkbox-group label {
+            font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--text-dim); margin-bottom: 12px; display: block;
+        }
+        .checkbox-list { display: flex; flex-direction: column; gap: 8px; }
+        .check-item {
+            display: flex; align-items: center; gap: 12px;
+            padding: 10px 14px; border: 1px solid var(--border);
+            cursor: none; transition: border-color 0.2s, background 0.2s;
+        }
+        .check-item:hover { border-color: var(--muted); background: var(--deep); }
+        .check-item input[type="checkbox"] {
+            width: 16px; height: 16px; min-width: 16px;
+            accent-color: var(--cyan); cursor: none;
+        }
+        .check-item span { font-size: 13px; color: var(--text-mid); }
+        .form-divider {
+            height: 1px; background: var(--border); margin: 28px 0;
+        }
+        .submit-btn {
+            width: 100%; padding: 18px;
+            background: var(--cyan); color: var(--ink);
+            border: none; font-family: 'Syne', sans-serif; font-weight: 700;
+            font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase;
+            cursor: none; transition: background 0.2s, transform 0.15s;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+            margin-top: 8px;
+        }
+        .submit-btn:hover { background: var(--bright); transform: translateY(-2px); }
+        .form-note {
+            margin-top: 16px; font-size: 11px; color: var(--text-dim); text-align: center;
+        }
+
+        /* Register Sidebar */
+        .register-sidebar { display: flex; flex-direction: column; gap: 20px; }
+        .sidebar-card {
+            background: var(--panel); border: 1px solid var(--border); padding: 28px;
+        }
+        .sidebar-card h4 {
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+            color: var(--bright); margin-bottom: 16px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .process-steps { display: flex; flex-direction: column; gap: 16px; }
+        .process-step {
+            display: flex; gap: 14px; align-items: start;
+        }
+        .step-num {
+            width: 28px; height: 28px; min-width: 28px;
+            background: var(--cyan); color: var(--ink);
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12px;
+            display: flex; align-items: center; justify-content: center;
+            clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+        }
+        .step-info strong {
+            display: block; font-size: 13px; color: var(--bright); margin-bottom: 2px;
+        }
+        .step-info span { font-size: 12px; color: var(--text-dim); }
+        .contact-info { display: flex; flex-direction: column; gap: 14px; }
+        .contact-item { display: flex; gap: 12px; align-items: center; }
+        .contact-item .ci-icon {
+            width: 32px; height: 32px; min-width: 32px;
+            border: 1px solid var(--border); background: var(--deep);
+            display: flex; align-items: center; justify-content: center; font-size: 14px;
+        }
+        .contact-item .ci-text { font-size: 13px; color: var(--text-mid); }
+        .contact-item .ci-text strong { display: block; font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1px; }
+        .guarantee-list { display: flex; flex-direction: column; gap: 10px; }
+        .g-item {
+            display: flex; gap: 10px; font-size: 13px; color: var(--text-mid); align-items: center;
+        }
+        .g-item::before { content: '✓'; color: var(--green); font-weight: bold; flex-shrink: 0; }
+
+        /* ── Footer ──────────────────────────────────── */
+        footer {
+            padding: 60px 5vw 40px;
+            background: var(--deep);
+            border-top: 1px solid var(--border);
+        }
+        .footer-top {
+            display: flex; justify-content: space-between; align-items: start;
+            flex-wrap: wrap; gap: 40px; margin-bottom: 48px;
+        }
+        .footer-brand .logo-text {
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+            color: var(--bright);
+        }
+        .footer-brand .logo-text em { color: var(--cyan); font-style: normal; }
+        .footer-brand p { font-size: 13px; color: var(--text-dim); margin-top: 10px; max-width: 280px; line-height: 1.7; }
+        .footer-links { display: flex; gap: 48px; flex-wrap: wrap; }
+        .footer-col h5 {
+            font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--text-dim); margin-bottom: 16px;
+        }
+        .footer-col a {
+            display: block; font-size: 13px; color: var(--text-mid);
+            text-decoration: none; margin-bottom: 8px; transition: color 0.2s;
+        }
+        .footer-col a:hover { color: var(--cyan); }
+        .footer-bottom {
+            padding-top: 28px; border-top: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .footer-bottom p { font-size: 12px; color: var(--text-dim); }
+        .footer-bottom .footer-tag {
+            font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em;
+        }
+        .footer-bottom .footer-tag span { color: var(--cyan); }
+
+        /* ── Toast / Success ─────────────────────────── */
+        .toast {
+            position: fixed; bottom: 32px; right: 32px; z-index: 999;
+            background: var(--panel); border: 1px solid var(--green);
+            padding: 18px 28px; color: var(--bright);
+            font-size: 14px;
+            transform: translateY(80px); opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s;
+            pointer-events: none;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast .toast-title { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--green); margin-bottom: 4px; }
+
+        /* ── Animations ──────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+        .reveal {
+            opacity: 0; transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── Mobile ──────────────────────────────────── */
+        @media (max-width: 768px) {
+            nav { padding: 0 20px; }
+            .nav-links { display: none; }
+            .btn-nav { display: inline-block; }
+            section { padding: 70px 20px; }
+            .about-grid { grid-template-columns: 1fr; gap: 40px; }
+            .about-visual { display: none; }
+            .register-grid { grid-template-columns: 1fr; }
+            .register-sidebar { order: -1; }
+            .form-row { grid-template-columns: 1fr; }
+            .projects-grid .project-card.wide,
+            .projects-grid .project-card.tall,
+            .projects-grid .project-card.full,
+            .projects-grid .project-card.half { grid-column: span 12; }
+            .project-card.full { flex-direction: column; gap: 24px; }
+            .exp-grid { grid-template-columns: 1fr; gap: 0; }
+            .exp-line { display: none; }
+            .exp-right { grid-column: 1; }
+            .footer-top { flex-direction: column; }
+            .form-card { padding: 28px 20px; }
+            body { cursor: auto; }
+            #cursor-dot, #cursor-ring { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+    <a href="#" class="nav-logo" onclick="showPage('home')">
+        <div class="logo-mark"><span>LM</span></div>
+        <span class="logo-text">LM <em>Custom</em> Software</span>
+    </a>
+    <div class="nav-links">
+        <a href="#" onclick="showPage('home'); scrollTo('services')">Services</a>
+        <a href="#" onclick="showPage('home'); scrollTo('projects')">Projects</a>
+        <a href="#" onclick="showPage('home'); scrollTo('experience')">Experience</a>
+        <a href="#" onclick="showPage('home'); scrollTo('about')">About</a>
+        <a href="#" class="btn-nav" onclick="showPage('register')">Get Started →</a>
+    </div>
+    <a href="#" class="btn-nav" onclick="showPage('register')" style="display:none" id="mobile-cta">Get Started</a>
+</nav>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div id="page-home" class="page active">
+
+    <!-- HERO -->
+    <section id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <div class="hero-eyebrow">Precision-Crafted Software Solutions</div>
+            <h1 class="hero-title">
+                We Build<br/>
+                <span class="accent">Systems</span> That<br/>
+                <span class="amber">Scale.</span>
+            </h1>
+            <p class="hero-subtitle">
+                Custom software development &amp; seamless integration for businesses that demand more from their technology.
+            </p>
+            <div class="hero-cta">
+                <a href="#" class="btn-primary" onclick="showPage('register')">Start Your Project</a>
+                <a href="#" class="btn-outline" onclick="scrollTo('projects')">View Our Work</a>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat"><div class="num">50<span>+</span></div><div class="label">Projects Delivered</div></div>
+                <div class="hero-stat"><div class="num">98<span>%</span></div><div class="label">Client Satisfaction</div></div>
+                <div class="hero-stat"><div class="num">12<span>+</span></div><div class="label">Years Experience</div></div>
+                <div class="hero-stat"><div class="num">30<span>+</span></div><div class="label">Integrations Built</div></div>
+            </div>
+        </div>
+        <div class="hero-scroll">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">What We Do</div>
+                <h2 class="section-title">End-to-End<br/><em>Software Services</em></h2>
+                <p class="section-sub">From initial architecture to deployment and beyond — we cover every layer of your stack.</p>
+            </div>
+            <div class="services-grid reveal">
+                <div class="service-card">
+                    <div class="service-icon">⚙️</div>
+                    <div class="service-name">Custom Software Development</div>
+                    <p class="service-desc">Bespoke applications engineered from the ground up to fit your exact business workflows, requirements, and future growth plans.</p>
+                    <div class="service-tags">
+                        <span class="tag">Web Apps</span><span class="tag">Desktop</span><span class="tag">Microservices</span>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🔗</div>
+                    <div class="service-name">System Integration</div>
+                    <p class="service-desc">Seamlessly connect disparate systems, third-party APIs, and legacy platforms into a unified, efficient data ecosystem.</p>
+                    <div class="service-tags">
+                        <span class="tag">REST/GraphQL</span><span class="tag">ETL Pipelines</span><span class="tag">Middleware</span>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">☁️</div>
+                    <div class="service-name">Cloud Architecture</div>
+                    <p class="service-desc">Design and deploy scalable, resilient cloud infrastructure on AWS, Azure, or GCP — optimized for performance and cost.</p>
+                    <div class="service-tags">
+                        <span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">GCP</span>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">📊</div>
+                    <div class="service-name">Data Engineering</div>
+                    <p class="service-desc">Transform raw data into actionable intelligence with custom pipelines, warehouses, dashboards, and analytics platforms.</p>
+                    <div class="service-tags">
+                        <span class="tag">Pipelines</span><span class="tag">BI Dashboards</span><span class="tag">SQL/NoSQL</span>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🤖</div>
+                    <div class="service-name">AI & Automation</div>
+                    <p class="service-desc">Integrate AI/ML capabilities and automate repetitive processes to give your team leverage and your business a competitive edge.</p>
+                    <div class="service-tags">
+                        <span class="tag">LLM Integration</span><span class="tag">RPA</span><span class="tag">Workflow Automation</span>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">🛡️</div>
+                    <div class="service-name">Modernization & Support</div>
+                    <p class="service-desc">Migrate, refactor, and future-proof legacy systems with ongoing maintenance, security audits, and performance tuning.</p>
+                    <div class="service-tags">
+                        <span class="tag">Legacy Migration</span><span class="tag">Refactoring</span><span class="tag">24/7 Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">Our Work</div>
+                <h2 class="section-title">Featured<br/><em>Projects</em></h2>
+                <p class="section-sub">A selection of integrations and custom systems we've engineered.</p>
+            </div>
+            <div class="projects-grid reveal">
+
+                <div class="project-card wide">
+                    <div class="project-number">01</div>
+                    <div class="project-type">ERP Integration</div>
+                    <div class="project-title">Multi-Platform ERP & eCommerce Sync Engine</div>
+                    <p class="project-desc">Designed and built a real-time bi-directional sync layer connecting a client's SAP ERP system with Shopify and a custom warehouse management system — eliminating manual data entry across three departments.</p>
+                    <div class="project-meta">
+                        <div class="project-stack">
+                            <span class="stack-badge">Node.js</span><span class="stack-badge">SAP API</span>
+                            <span class="stack-badge">Shopify</span><span class="stack-badge">PostgreSQL</span>
+                        </div>
+                        <div class="project-outcome">↓ 94% manual entry errors</div>
+                    </div>
+                </div>
+
+                <div class="project-card tall">
+                    <div class="project-number">02</div>
+                    <div class="project-type">Healthcare</div>
+                    <div class="project-title">HIPAA-Compliant Patient Data Portal</div>
+                    <p class="project-desc">Full-stack patient management portal with HL7 FHIR integration, appointment scheduling, and encrypted records management for a regional medical group.</p>
+                    <div class="project-side" style="margin-top:28px">
+                        <div class="big-stat">3x</div>
+                        <div class="stat-label">Patient throughput improvement</div>
+                    </div>
+                    <div class="project-meta">
+                        <div class="project-stack">
+                            <span class="stack-badge">React</span><span class="stack-badge">HL7 FHIR</span>
+                            <span class="stack-badge">Python</span><span class="stack-badge">AWS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-card half">
+                    <div class="project-number">03</div>
+                    <div class="project-type">Fintech</div>
+                    <div class="project-title">Payment Gateway Aggregator</div>
+                    <p class="project-desc">Unified payments abstraction layer supporting Stripe, Square, PayPal, and ACH — with real-time reconciliation and reporting for a SaaS platform serving 200+ merchants.</p>
+                    <div class="project-meta">
+                        <div class="project-stack">
+                            <span class="stack-badge">TypeScript</span><span class="stack-badge">Stripe</span><span class="stack-badge">Redis</span>
+                        </div>
+                        <div class="project-outcome">$2M+ processed/month</div>
+                    </div>
+                </div>
+
+                <div class="project-card half">
+                    <div class="project-number">04</div>
+                    <div class="project-type">Logistics</div>
+                    <div class="project-title">Fleet Tracking & Route Optimization Platform</div>
+                    <p class="project-desc">Real-time GPS tracking dashboard with ML-powered route optimization and driver performance analytics for a regional distribution company with 80+ vehicles.</p>
+                    <div class="project-meta">
+                        <div class="project-stack">
+                            <span class="stack-badge">Vue.js</span><span class="stack-badge">Python</span><span class="stack-badge">Google Maps API</span>
+                        </div>
+                        <div class="project-outcome">↓ 18% fuel costs</div>
+                    </div>
+                </div>
+
+                <div class="project-card full">
+                    <div style="flex:1">
+                        <div class="project-number">05</div>
+                        <div class="project-type">Manufacturing / IoT</div>
+                        <div class="project-title">Industrial IoT Data Aggregation & Alerting System</div>
+                        <p class="project-desc">Ingested sensor telemetry from 500+ manufacturing floor devices into a centralized time-series database with real-time anomaly detection, automated maintenance alerts, and an executive KPI dashboard — replacing a legacy SCADA system.</p>
+                        <div class="project-meta">
+                            <div class="project-stack">
+                                <span class="stack-badge">MQTT</span><span class="stack-badge">InfluxDB</span>
+                                <span class="stack-badge">Grafana</span><span class="stack-badge">Kafka</span><span class="stack-badge">Docker</span>
+                            </div>
+                            <div class="project-outcome">↓ 40% unplanned downtime</div>
+                        </div>
+                    </div>
+                    <div class="project-side">
+                        <div class="big-stat">500+</div>
+                        <div class="stat-label">Connected sensors</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section id="experience">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-tag">Background</div>
+                <h2 class="section-title">Integration<br/><em>Experience</em></h2>
+                <p class="section-sub">Over a decade of building systems that connect, scale, and endure.</p>
+            </div>
+            <div class="exp-grid reveal">
+                <div class="exp-left">
+                    <div class="exp-item">
+                        <div class="exp-year">2021 – Present</div>
+                        <div class="exp-title">Founder & Lead Engineer</div>
+                        <div class="exp-company">LM Custom Software</div>
+                        <p class="exp-desc">Building full-service custom software solutions for SMBs and enterprise clients. Specializing in system integration, cloud-native development, and AI-enhanced automation workflows.</p>
+                    </div>
+                    <div class="exp-item">
+                        <div class="exp-year">2017 – 2021</div>
+                        <div class="exp-title">Senior Integration Architect</div>
+                        <div class="exp-company">Nexus Systems Group</div>
+                        <p class="exp-desc">Led a team of 8 engineers delivering ERP, CRM, and supply chain integration projects for Fortune 500 clients across manufacturing and retail verticals.</p>
+                    </div>
+                </div>
+                <div class="exp-line"></div>
+                <div class="exp-right">
+                    <div class="exp-item" style="padding-top:80px">
+                        <div class="exp-year">2014 – 2017</div>
+                        <div class="exp-title">Full-Stack Developer</div>
+                        <div class="exp-company">DataBridge Technologies</div>
+                        <p class="exp-desc">Developed data transformation pipelines, REST API integrations, and reporting platforms for healthcare and financial services clients.</p>
+                    </div>
+                    <div class="exp-item">
+                        <div class="exp-year">2012 – 2014</div>
+                        <div class="exp-title">Software Engineer</div>
+                        <div class="exp-company">ClearPath Solutions</div>
+                        <p class="exp-desc">Built internal tooling and client-facing web applications; introduced CI/CD practices and containerization that reduced deployment cycles by 60%.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tech-stack-section reveal">
+                <div class="section-tag">Technical Fluency</div>
+                <div class="tech-grid">
+                    <span class="tech-chip highlight">Node.js</span>
+                    <span class="tech-chip highlight">Python</span>
+                    <span class="tech-chip highlight">TypeScript</span>
+                    <span class="tech-chip">React / Vue</span>
+                    <span class="tech-chip">PostgreSQL</span>
+                    <span class="tech-chip">MongoDB</span>
+                    <span class="tech-chip">Redis</span>
+                    <span class="tech-chip highlight">AWS</span>
+                    <span class="tech-chip">Azure</span>
+                    <span class="tech-chip">Docker / K8s</span>
+                    <span class="tech-chip highlight">REST / GraphQL</span>
+                    <span class="tech-chip">Kafka</span>
+                    <span class="tech-chip">Terraform</span>
+                    <span class="tech-chip">SAP APIs</span>
+                    <span class="tech-chip">Salesforce</span>
+                    <span class="tech-chip">Stripe / Square</span>
+                    <span class="tech-chip">HL7 FHIR</span>
+                    <span class="tech-chip">MQTT / IoT</span>
+                    <span class="tech-chip">LLM / OpenAI</span>
+                    <span class="tech-chip">GitHub Actions</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-visual reveal">
+                    <div class="about-frame">
+                        <div class="about-frame-inner">
+                            <div class="about-initials">LM</div>
+                            <div class="about-accent"></div>
+                        </div>
+                    </div>
+                    <div class="about-corner"></div>
+                    <div class="about-corner-br"></div>
+                    <div class="about-badge">Est. 2021</div>
+                </div>
+                <div class="about-content reveal">
+                    <div class="section-tag">Who We Are</div>
+                    <h2>Software That <em>Fits</em><br/>Like It Was Made For You.</h2>
+                    <p>LM Custom Software is a boutique software development firm that believes great technology is indistinguishable from great craftsmanship. We don't do cookie-cutter solutions — every system we build is architected around your specific challenges, workflows, and goals.</p>
+                    <p>With roots in enterprise integration and a bias toward clean, maintainable code, we partner with clients from initial scoping all the way through to long-term support — acting less like a vendor and more like a trusted technical co-founder.</p>
+                    <div class="about-values">
+                        <div class="value-row">
+                            <span class="value-icon">🎯</span>
+                            <span class="value-text"><strong>Precision over speed.</strong> We take the time to understand before we build.</span>
+                        </div>
+                        <div class="value-row">
+                            <span class="value-icon">🔍</span>
+                            <span class="value-text"><strong>Radical transparency.</strong> You always know where your project stands.</span>
+                        </div>
+                        <div class="value-row">
+                            <span class="value-icon">🏗️</span>
+                            <span class="value-text"><strong>Built to last.</strong> Clean architecture, thorough docs, zero vendor lock-in.</span>
+                        </div>
+                        <div class="value-row">
+                            <span class="value-icon">🤝</span>
+                            <span class="value-text"><strong>Long-term partnership.</strong> We succeed when you succeed.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA BAND -->
+    <div style="padding:80px 5vw; background:var(--deep); border-top:1px solid var(--border); border-bottom:1px solid var(--border); text-align:center;">
+        <div class="container">
+            <div class="reveal">
+                <div class="section-tag" style="display:block;text-align:center;padding-left:0">Ready When You Are</div>
+                <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,5vw,56px);color:var(--bright);margin:16px 0 20px;letter-spacing:-0.02em;line-height:1.05">
+                    Let's Build Something <span style="color:var(--cyan)">Remarkable.</span>
+                </h2>
+                <p style="font-family:'Fraunces',serif;font-style:italic;font-size:18px;color:var(--text-mid);margin-bottom:36px;">
+                    Tell us about your project — we'll respond within one business day.
+                </p>
+                <a href="#" class="btn-primary" onclick="showPage('register')" style="font-size:15px;padding:18px 48px;">
+                    Request a Consultation →
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /page-home -->
+
+
+<!-- ══════════════ REGISTER PAGE ══════════════ -->
+<div id="page-register" class="page">
+    <div class="register-hero">
+        <div class="register-hero-bg"></div>
+        <div class="container">
+            <a href="#" onclick="showPage('home')" style="display:inline-flex;align-items:center;gap:8px;color:var(--text-dim);font-size:12px;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;margin-bottom:32px;transition:color 0.2s" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--text-dim)'">
+                ← Back to Home
+            </a>
+            <h1>Start Your <em>Project</em></h1>
+            <p>Register your interest and describe your needs — we'll get back to you with a custom proposal.</p>
+        </div>
+    </div>
+
+    <div class="register-body">
+        <div class="container">
+            <div class="register-grid">
+
+                <!-- FORM -->
+                <div class="form-card">
+                    <h3>// Project Request Form</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name *</label>
+                            <input type="text" id="firstName" placeholder="Jane"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name *</label>
+                            <input type="text" id="lastName" placeholder="Smith"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" id="email" placeholder="jane@yourcompany.com"/>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Company / Organization</label>
+                            <input type="text" id="company" placeholder="Acme Corp"/>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="phone" placeholder="+1 (555) 000-0000"/>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="checkbox-group">
+                        <label>Services Required *</label>
+                        <div class="checkbox-list">
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="custom-dev"/>
+                                <span>Custom Software Development</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="integration"/>
+                                <span>System / API Integration</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="cloud"/>
+                                <span>Cloud Architecture & DevOps</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="data"/>
+                                <span>Data Engineering & Analytics</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="ai"/>
+                                <span>AI / Automation Solutions</span>
+                            </label>
+                            <label class="check-item">
+                                <input type="checkbox" name="services" value="modernization"/>
+                                <span>Modernization & Legacy Migration</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Project Budget Range</label>
+                            <select id="budget">
+                                <option value="" disabled selected>Select a range…</option>
+                                <option value="under-10k">Under $10,000</option>
+                                <option value="10-25k">$10,000 – $25,000</option>
+                                <option value="25-50k">$25,000 – $50,000</option>
+                                <option value="50-100k">$50,000 – $100,000</option>
+                                <option value="100k-plus">$100,000+</option>
+                                <option value="discuss">Prefer to discuss</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Target Start Date</label>
+                            <input type="date" id="startDate"/>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Project Timeline</label>
+                        <select id="timeline">
+                            <option value="" disabled selected>Expected duration…</option>
+                            <option value="1-4w">1 – 4 weeks</option>
+                            <option value="1-3m">1 – 3 months</option>
+                            <option value="3-6m">3 – 6 months</option>
+                            <option value="6m-plus">6 months+</option>
+                            <option value="ongoing">Ongoing / Retainer</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Project Description *</label>
+                        <textarea id="projectDesc" placeholder="Tell us what you're building, what systems need to be integrated, the problems you're solving, and any technical constraints we should know about…"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>How did you hear about us?</label>
+                        <select id="source">
+                            <option value="" disabled selected>Select one…</option>
+                            <option value="referral">Referral / Word of mouth</option>
+                            <option value="google">Google Search</option>
+                            <option value="linkedin">LinkedIn</option>
+                            <option value="github">GitHub</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <button class="submit-btn" onclick="submitForm()">Submit Project Request →</button>
+                    <p class="form-note">* Required fields. We'll respond within 1 business day.</p>
+                </div>
+
+                <!-- SIDEBAR -->
+                <div class="register-sidebar">
+                    <div class="sidebar-card">
+                        <h4>// Our Process</h4>
+                        <div class="process-steps">
+                            <div class="process-step">
+                                <div class="step-num">1</div>
+                                <div class="step-info">
+                                    <strong>Discovery Call</strong>
+                                    <span>30-minute alignment session to scope your project</span>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num">2</div>
+                                <div class="step-info">
+                                    <strong>Technical Proposal</strong>
+                                    <span>Detailed architecture plan, timeline, and fixed-price quote</span>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num">3</div>
+                                <div class="step-info">
+                                    <strong>Development Sprints</strong>
+                                    <span>Iterative builds with weekly demos and continuous feedback</span>
+                                </div>
+                            </div>
+                            <div class="process-step">
+                                <div class="step-num">4</div>
+                                <div class="step-info">
+                                    <strong>Deploy & Support</strong>
+                                    <span>Production launch + ongoing maintenance and monitoring</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h4>// Get in Touch</h4>
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <div class="ci-icon">📧</div>
+                                <div class="ci-text"><strong>Email</strong>hello@lmcustomsoftware.com</div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="ci-icon">📞</div>
+                                <div class="ci-text"><strong>Phone</strong>(555) 012-3456</div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="ci-icon">🕐</div>
+                                <div class="ci-text"><strong>Response Time</strong>Within 1 business day</div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="ci-icon">📍</div>
+                                <div class="ci-text"><strong>Location</strong>Remote-first · Available globally</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h4>// Our Commitment</h4>
+                        <div class="guarantee-list">
+                            <div class="g-item">No-obligation initial consultation</div>
+                            <div class="g-item">Fixed-price quotes — no surprise invoices</div>
+                            <div class="g-item">Full source code ownership for you</div>
+                            <div class="g-item">Thorough documentation delivered</div>
+                            <div class="g-item">Post-launch support included (30 days)</div>
+                            <div class="g-item">NDA available upon request</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div><!-- /page-register -->
+
+
+<!-- FOOTER (shared) -->
+<footer id="site-footer">
+    <div class="container">
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="logo-text">LM <em>Custom</em> Software</div>
+                <p>Precision-crafted software solutions for businesses that demand more from their technology.</p>
+            </div>
+            <div class="footer-links">
+                <div class="footer-col">
+                    <h5>Services</h5>
+                    <a href="#" onclick="showPage('home');scrollTo('services')">Custom Development</a>
+                    <a href="#" onclick="showPage('home');scrollTo('services')">System Integration</a>
+                    <a href="#" onclick="showPage('home');scrollTo('services')">Cloud Architecture</a>
+                    <a href="#" onclick="showPage('home');scrollTo('services')">Data Engineering</a>
+                </div>
+                <div class="footer-col">
+                    <h5>Company</h5>
+                    <a href="#" onclick="showPage('home');scrollTo('about')">About Us</a>
+                    <a href="#" onclick="showPage('home');scrollTo('projects')">Case Studies</a>
+                    <a href="#" onclick="showPage('home');scrollTo('experience')">Experience</a>
+                    <a href="#" onclick="showPage('register')">Contact</a>
+                </div>
+                <div class="footer-col">
+                    <h5>Start Here</h5>
+                    <a href="#" onclick="showPage('register')">Request a Quote</a>
+                    <a href="#" onclick="showPage('register')">Book a Call</a>
+                    <a href="#" onclick="showPage('home');scrollTo('projects')">View Projects</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 LM Custom Software. All rights reserved.</p>
+            <div class="footer-tag">Crafted with <span>precision</span> · Built to <span>last</span></div>
+        </div>
+    </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <div class="toast-title">✓ Request Submitted!</div>
+    <div>We'll be in touch within 1 business day.</div>
+</div>
+
+<script>
+    // ── Cursor ──────────────────────────────
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    (function animCursor(){
+        rx += (mx - rx) * 0.15; ry += (my - ry) * 0.15;
+        dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+        ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+        requestAnimationFrame(animCursor);
+    })();
+    document.querySelectorAll('a, button, .check-item, .service-card, .project-card, .tech-chip').forEach(el => {
+        el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+        el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // ── Page System ─────────────────────────
+    function showPage(name) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + name).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Move footer inside active page container area
+        document.getElementById('site-footer').style.display = 'block';
+    }
+
+    function scrollTo(id) {
+        setTimeout(() => {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+    }
+
+    // ── Scroll Reveal ────────────────────────
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── Form Submit ──────────────────────────
+    function submitForm() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName  = document.getElementById('lastName').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const desc      = document.getElementById('projectDesc').value.trim();
+        const services  = [...document.querySelectorAll('input[name="services"]:checked')];
+
+        if (!firstName || !lastName) { alert('Please enter your full name.'); return; }
+        if (!email || !email.includes('@')) { alert('Please enter a valid email address.'); return; }
+        if (services.length === 0) { alert('Please select at least one service.'); return; }
+        if (!desc) { alert('Please describe your project.'); return; }
+
+        // Show toast
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+
+        // Reset form
+        document.getElementById('firstName').value = '';
+        document.getElementById('lastName').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('company').value = '';
+        document.getElementById('phone').value = '';
+        document.getElementById('budget').selectedIndex = 0;
+        document.getElementById('timeline').selectedIndex = 0;
+        document.getElementById('startDate').value = '';
+        document.getElementById('projectDesc').value = '';
+        document.getElementById('source').selectedIndex = 0;
+        document.querySelectorAll('input[name="services"]').forEach(c => c.checked = false);
+    }
+
+    // Mobile CTA
+    if (window.innerWidth <= 768) {
+        document.getElementById('mobile-cta').style.display = 'inline-block';
+    }
+</script>
+</body>
+</html>
